@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "image-to-speech"
+version = "1.0.0"
+description = "OCR, LaTeX/text normalization, and text-to-speech WAV generation"
+requires-python = ">=3.10"
+dependencies = [
+    "pix2text>=1.1.7",
+    "rapidocr>=3.9.1,<3.10",
+    "pyttsx3>=2.98",
+]
+
+[project.scripts]
+image-to-speech = "ocr:main"
