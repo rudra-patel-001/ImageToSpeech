@@ -83,6 +83,66 @@ class NormalizeForSpeechTests(unittest.TestCase):
                     "sine squared of theta plus cosine squared of theta equals one",
                 )
 
+    def test_speaks_ocr_determinant_matrix_by_rows(self):
+        formula = (
+            r"$$ \left| \begin{matrix} {\mathbf{x}_{1}} & {\mathbf{y}_{1}} & {1} \\ "
+            r"{\mathbf{x}_{2}} & {\mathbf{y}_{2}} & {1} \\ "
+            r"{\mathbf{x}_{3}} & {\mathbf{y}_{3}} & {1} \end{matrix} \right|=0 $$"
+        )
+
+        self.assertEqual(
+            normalize_for_speech(formula, style="english"),
+            "three by three matrix determinant; "
+            "first row parameters: x one, y one, one; "
+            "second row parameters: x two, y two, one; "
+            "third row parameters: x three, y three, one equals zero",
+        )
+
+        spoken = normalize_for_speech(formula)
+        self.assertIn("थ्री बाय थ्री मैट्रिक्स डिटरमिनेंट", spoken)
+        self.assertIn("फर्स्ट रो पैरामीटर्स", spoken)
+        self.assertNotIn("सबस्क्रिप्ट", spoken)
+
+    def test_speaks_two_by_two_matrix_dimensions(self):
+        formula = r"\begin{matrix} a & b \\ c & d \end{matrix}"
+
+        self.assertEqual(
+            normalize_for_speech(formula, style="english"),
+            "two by two matrix; first row parameters: a, b; "
+            "second row parameters: c, d",
+        )
+
+    def test_speaks_centroid_coordinates_without_subscript_or_fraction_labels(self):
+        formula = (
+            r"\frac{x_{1}+x_{2}+x_{3}}{3}, "
+            r"\frac{y_{1}+y_{2}+y_{3}}{3}"
+        )
+
+        self.assertEqual(
+            normalize_for_speech(formula, style="english"),
+            "x one plus x two plus x three divided by three comma "
+            "y one plus y two plus y three divided by three",
+        )
+
+        spoken = normalize_for_speech(formula)
+        self.assertNotIn("सबस्क्रिप्ट", spoken)
+        self.assertNotIn("फ्रैक्शन", spoken)
+
+    def test_speaks_multiplication_as_multiplied_by(self):
+        examples = (
+            (r"a \times b", "a multiplied by b"),
+            (r"a \cdot b", "a multiplied by b"),
+            ("a × b", "a multiplied by b"),
+            ("a*b", "a multiplied by b"),
+        )
+        for formula, expected in examples:
+            with self.subTest(formula=formula):
+                self.assertEqual(normalize_for_speech(formula, style="english"), expected)
+
+        spoken = normalize_for_speech(r"a \times b")
+        self.assertIn("मल्टिप्लाइड बाय", spoken)
+        self.assertNotIn("टाइम्स", spoken)
+
 
 if __name__ == "__main__":
     unittest.main()

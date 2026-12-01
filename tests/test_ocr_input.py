@@ -59,7 +59,7 @@ class SelectImageTests(unittest.TestCase):
                 r"{\bf a x}^{2}+{\bf b x}+{\bf c}=0",
             )
             self.assertEqual(normalized_path.read_text(encoding="utf-8"), expected)
-            speak.assert_called_once_with(expected, speech_path, None, None)
+            speak.assert_called_once_with(expected, speech_path, None, None, "edge")
             self.assertIn("1) OCR TEXT", terminal.getvalue())
             self.assertIn("2) NORMALIZED TEXT", terminal.getvalue())
             self.assertIn(expected, terminal.getvalue())
@@ -80,7 +80,25 @@ class SelectImageTests(unittest.TestCase):
 
             expected = "sine of x plus cosine squared of x"
             self.assertEqual(normalized_path.read_text(encoding="utf-8"), expected)
-            speak.assert_called_once_with(expected, speech_path, None, None)
+            speak.assert_called_once_with(expected, speech_path, None, None, "edge")
+
+    def test_pipeline_allows_online_engine_and_reports_its_output_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_dir = Path(directory)
+            normalized_path = output_dir / "normalized_text.txt"
+            speech_path = output_dir / "speech.wav"
+            saved_path = str(output_dir / "speech.mp3")
+            terminal = io.StringIO()
+
+            with patch("ocr.OUTPUT_DIR", output_dir), patch(
+                "ocr.NORMALIZED_OUTPUT", normalized_path
+            ), patch("ocr.SPEECH_OUTPUT", speech_path), patch(
+                "ocr.speak", return_value=saved_path
+            ) as speak, redirect_stdout(terminal):
+                run_pipeline(["--text", "Hello", "--engine", "edge"])
+
+            speak.assert_called_once_with("Hello", speech_path, None, None, "edge")
+            self.assertIn(f"Saved to: {saved_path}", terminal.getvalue())
 
 
 if __name__ == "__main__":

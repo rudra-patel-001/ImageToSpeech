@@ -23,6 +23,11 @@ SPEECH_OUTPUT = PATHS.speech
 
 
 def main(argv=None):
+    import sys
+
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
     parser = argparse.ArgumentParser(description="Image/text to normalized speech.")
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("image", nargs="?", help="Image path; opens a picker when omitted.")
@@ -31,6 +36,12 @@ def main(argv=None):
     parser.add_argument("--ocr-only", action="store_true", help="Skip normalization and speech.")
     parser.add_argument("--voice", help="Optional part of an installed voice name.")
     parser.add_argument("--rate", type=int, help="Speech speed in words per minute.")
+    parser.add_argument(
+        "--engine",
+        choices=["pyttsx3", "edge"],
+        default="edge",
+        help="Speech engine: edge (default) requires internet; pyttsx3 works offline with an installed Hindi voice.",
+    )
     args = parser.parse_args(argv)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -61,9 +72,9 @@ def main(argv=None):
     NORMALIZED_OUTPUT.write_text(normalized, encoding="utf-8")
     print("\n2) NORMALIZED TEXT\n" + "-" * 40)
     print(normalized)
-    speak(normalized, SPEECH_OUTPUT, args.voice, args.rate)
+    saved_audio = speak(normalized, SPEECH_OUTPUT, args.voice, args.rate, args.engine)
     print("\n3) SPEECH AUDIO\n" + "-" * 40)
-    print(f"Saved to: {SPEECH_OUTPUT}")
+    print(f"Saved to: {saved_audio}")
 
 
 if __name__ == "__main__":
